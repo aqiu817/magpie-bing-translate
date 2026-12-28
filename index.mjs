@@ -48,6 +48,8 @@ const MAX_CONCURRENCY = 4
 // 模型目录（显式构造返回——宿主实锤会把 provider 配置对象透传成"模型"）。
 // limit：输入 = Bing 单次 5000 字符（2026-12-29 README/实测）；输出 = 上游未
 // 公布，LLM 车道实测单段回复通常在数 K 字符内，取保守值。
+// modalities 显式 text-only：上游是纯文本接口，不声明会被宿主默认补上 image，
+// 客户端会误以为能读图（magpie-translate 图片车道也会误路由过来）。
 // 两个模型 id 即车道路由开关：
 //   bing-translate → 真翻译（ttranslatev3 fromLang=auto，Bing 本义，稳）
 //   bing-chat      → LLM 车道聊天（指令式提示词包装，简单问答，质量有限）
@@ -56,12 +58,14 @@ export const BING_MODELS = {
   [UPSTREAM_MODEL]: {
     name: "Bing Translate",
     limit: { context: MAX_TEXT_CHARS, output: 8192 },
+    modalities: { input: ["text"], output: ["text"] },
     reasoning: false,
     tool_call: false,
   },
   [UPSTREAM_MODEL_CHAT]: {
     name: "Bing Chat (LLM lane)",
     limit: { context: MAX_TEXT_CHARS, output: 8192 },
+    modalities: { input: ["text"], output: ["text"] },
     reasoning: false,
     tool_call: false,
   },
